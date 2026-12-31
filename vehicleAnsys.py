@@ -1,4 +1,5 @@
 import json
+import sys
 import math
 import numpy as np
 from datetime import datetime
@@ -242,7 +243,7 @@ def detect_stops(traj, speed_threshold=0.2, merge_gap=1.0):
 # Main function: Comprehensive analysis of final turn, speed, acceleration, and stops for each vehicle
 ##########################
 def main():
-    filename = 'data_2.json'
+    filename = sys.argv[1] if len(sys.argv) > 1 else 'data.json'
     trajectories = parse_vehicle_trajectories(filename)
     
     output_lines = []

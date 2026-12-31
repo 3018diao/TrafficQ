@@ -5,9 +5,9 @@ import base64
 from datetime import datetime
 import json
 
-# Set API key directly in the code
+# The API key is read from the environment and never stored in the code
 import dashscope
-dashscope.api_key = "sk-fbfbf8f489a043ac86e6ec65586c34dd"
+dashscope.api_key = os.environ.get("DASHSCOPE_API_KEY")
 # Set international API URL
 dashscope.base_http_api_url = 'https://dashscope-intl.aliyuncs.com/api/v1'
 
@@ -756,5 +756,7 @@ def analyze_images(folder_path):
     print(f"All analysis reports saved to folder: {reports_folder}")
 
 if __name__ == "__main__":
+    if not dashscope.api_key:
+        raise SystemExit("Set the DASHSCOPE_API_KEY environment variable first.")
     folder_path = "single_vehicle_clusters/"
     analyze_images(folder_path)

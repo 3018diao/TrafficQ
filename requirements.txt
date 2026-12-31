@@ -1,0 +1,14 @@
+colorama
+contextily
+dashscope
+fastdtw
+matplotlib
+networkx
+numpy
+pandas
+pytz
+requests
+scikit-learn
+scipy
+seaborn
+tqdm

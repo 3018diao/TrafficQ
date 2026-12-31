@@ -1,2 +1,22 @@
+# Secrets
+.env
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+
+# Downloaded data and generated results
+/*.json
+/*.txt
+!/requirements.txt
+*.mp4
+*_clusters/
+*_plots/
+*_videos/
+density_maps/
+extracted_data/
+analysis_results/
+trajectory_reports/
 hackton.zip
-response.json

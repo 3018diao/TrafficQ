@@ -1,8 +1,13 @@
-import requests
 import json
+import os
 
-url = "https://disrupt.sdk.efs.ai/api/graphql"
-basic_auth = "Authorization: Basic aGFja2F0aG9uQHRoaS5kZTpoYWNrYXRob24yMDI1"
+import requests
+
+try:
+    url = os.environ["TRAFFIC_API_URL"]
+    auth = (os.environ["TRAFFIC_API_USER"], os.environ["TRAFFIC_API_PASSWORD"])
+except KeyError as missing:
+    raise SystemExit(f"Set the {missing.args[0]} environment variable first.")
 
 body = """
 query entities {
@@ -31,13 +36,13 @@ query entities {
 response = requests.post(
     url=url, 
     json={"query": body}, 
-    headers={"Authorization": basic_auth})
+    auth=auth)
 print("response status code: ", response.status_code)
 
 # Print response
 if response.status_code == 200:
     # save the response to a file
-    with open('data_2.json', 'w') as f:
+    with open('data.json', 'w') as f:
         json.dump(response.json(), f)
     
     # data = json.loads(response.content)

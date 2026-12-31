@@ -4,6 +4,7 @@ from datetime import datetime
 import numpy as np
 from scipy.spatial import cKDTree
 import os
+import sys
 from colorama import Fore, Style, init
 
 # Initialize colorama for cross-platform colored terminal output
@@ -21,6 +22,19 @@ def haversine(lon1, lat1, lon2, lat2):
     a = math.sin(dphi / 2) ** 2 + math.cos(phi1) * math.cos(phi2) * math.sin(dlambda / 2) ** 2
     c = 2 * math.atan2(math.sqrt(a), math.sqrt(1 - a))
     return R * c
+
+def project_to_meters(lon, lat):
+    """
+    Project longitude/latitude arrays (degrees) to local x/y coordinates in meters.
+
+    Uses an equirectangular projection around the mean latitude, which is accurate
+    to well below a millimeter per meter over an area the size of an intersection.
+    """
+    R = 6371000  # Earth radius in meters, same as in haversine()
+    lat0 = np.radians(np.mean(lat))
+    x = np.radians(lon - np.mean(lon)) * np.cos(lat0) * R
+    y = np.radians(lat - np.mean(lat)) * R
+    return np.column_stack((x, y))
 
 def time_to_float(t):
     """Convert datetime object to a floating-point timestamp in seconds."""
@@ -86,10 +100,10 @@ def detect_collisions_optimized(points, time_tol=0.1, distance_threshold=2.0, ti
         subset = points_np[bin_mask]
         if len(subset) < 2:
             continue
-        # Build KD-tree using longitude and latitude (coarse filtering)
-        coords = np.column_stack((subset['lon'], subset['lat']))
-        tree = cKDTree(coords)
-        candidate_pairs = tree.query_pairs(distance_threshold)
+        # Coarse filter: KD-tree on coordinates in meters, so that the radius is in
+        # meters too. The 1% margin covers the projection error; Haversine decides below.
+        tree = cKDTree(project_to_meters(subset['lon'], subset['lat']))
+        candidate_pairs = tree.query_pairs(distance_threshold * 1.01)
         for i, j in candidate_pairs:
             p1 = subset[i]
             p2 = subset[j]
@@ -178,7 +192,7 @@ def main():
     print("=" * 80 + "\n")
     
     # Get input file
-    default_file = 'check.json'
+    default_file = sys.argv[1] if len(sys.argv) > 1 else 'data.json'
     filename = default_file
     if not os.path.exists(filename):
         print(f"{Fore.RED}Warning: Default file '{default_file}' not found.{Style.RESET_ALL}")

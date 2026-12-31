@@ -1,4 +1,5 @@
 import json
+import sys
 import math
 import numpy as np
 from datetime import datetime
@@ -733,7 +734,7 @@ def plot_all_clusters_in_one_image(trajectories, clusters, output_dir, min_lon, 
     plt.close()
 
 def main():
-    filename = 'check_sorted.json'
+    filename = sys.argv[1] if len(sys.argv) > 1 else 'data_sorted.json'
     trajectories, vehicle_times = parse_vehicle_trajectories(filename)
     
     print(f"总车辆数: {len(trajectories)}")

@@ -9,7 +9,9 @@ def encode_video(video_path):
         return base64.b64encode(video_file.read()).decode("utf-8")
 
 # Prepare request
-api_key = "sk-fbfbf8f489a043ac86e6ec65586c34dd"
+api_key = os.environ.get("DASHSCOPE_API_KEY")
+if not api_key:
+    raise SystemExit("Set the DASHSCOPE_API_KEY environment variable first.")
 # Use OpenAI compatible interface
 url = "https://dashscope-intl.aliyuncs.com/compatible-mode/v1/chat/completions"
 
